@@ -44,6 +44,7 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
+    <Reference Include="System.Transactions" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Windows.Forms.DataVisualization" />
     <Reference Include="System.Xml" />
@@ -236,6 +237,23 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="Core.cs" />
+    <Compile Include="RentalService.cs" />
+    <Compile Include="Pages\BookingPage.xaml.cs">
+      <DependentUpon>BookingPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\RentalsPage.xaml.cs">
+      <DependentUpon>RentalsPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\RentalDetailsPage.xaml.cs">
+      <DependentUpon>RentalDetailsPage.xaml</DependentUpon>
+    </Compile>
+    <Page Include="Pages\BookingPage.xaml" />
+    <Page Include="Pages\RentalsPage.xaml" />
+    <Page Include="Pages\RentalDetailsPage.xaml" />
+    <Page Include="Pages\RentalReportPage.xaml" />
+    <Compile Include="Pages\RentalReportPage.xaml.cs">
+      <DependentUpon>RentalReportPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -16,7 +16,8 @@ namespace Build.Pages
             TbLogin.PreviewTextInput += Core.OnlyLatin;
             TbFio.PreviewTextInput += Core.OnlyLetters;
 
-            RoleBox.ItemsSource = Core.Db.Roles.ToList();
+            var roles = Core.Db.Roles.ToList();
+            RoleBox.ItemsSource = Core.IsSystemAdmin ? roles : roles.Where(r => r.Name != "Администратор").ToList();
 
             if (selectedUser != null)
             {
@@ -31,6 +32,8 @@ namespace Build.Pages
 
             // Привязка: поля формы показывают свойства _current ({Binding Login} и т.д.)
             DataContext = _current;
+            if (selectedUser != null && selectedUser.Id == Core.CurrentUser.Id)
+                RoleBox.IsEnabled = false;
         }
 
         private void Pass_Changed(object sender, RoutedEventArgs e)
@@ -56,6 +59,9 @@ namespace Build.Pages
             if (fioError != null) errors.AppendLine(fioError);
 
             if (RoleBox.SelectedValue == null) errors.AppendLine("Выберите роль!");
+            if (!Core.IsSystemAdmin && (_current.RoleName == "Администратор" ||
+                Core.Db.Users.Any(u => u.Id == id && u.Roles.Name == "Администратор")))
+                errors.AppendLine("С учётными записями администраторов работает администратор.");
 
             // Пароль обязателен только для нового пользователя
             bool passEntered = PassBox.Password != "";
@@ -88,7 +94,7 @@ namespace Build.Pages
         {
             TbLogin.Text = "";
             TbFio.Text = "";
-            RoleBox.SelectedIndex = -1;
+            if (RoleBox.IsEnabled) RoleBox.SelectedIndex = -1;
             PassBox.Clear();
         }
     }

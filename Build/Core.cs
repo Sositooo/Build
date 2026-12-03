@@ -21,11 +21,40 @@ namespace Build
         // Кто сейчас вошёл в систему (null - никто)
         public static Users CurrentUser;
 
-        // Название роли обычного пользователя. Все остальные роли = администратор
         public const string ClientRole = "Клиент";
+        public static bool IsClient
+        {
+            get { return CurrentUser != null && IsClientRole(CurrentUser.RoleName); }
+        }
+
+        public static bool IsClientRole(string role)
+        {
+            return role == ClientRole || role == "Пользователь";
+        }
+
         public static bool IsAdmin
         {
-            get { return CurrentUser != null && CurrentUser.RoleName != ClientRole; }
+            get
+            {
+                if (CurrentUser == null) return false;
+                string role = CurrentUser.RoleName;
+                return role == "Администратор" || role == "Менеджер по аренде";
+            }
+        }
+
+        public static bool IsSystemAdmin
+        {
+            get { return CurrentUser != null && CurrentUser.RoleName == "Администратор"; }
+        }
+
+        public static bool CanManageRentals
+        {
+            get { return IsAdmin || (CurrentUser != null && CurrentUser.RoleName == "Менеджер"); }
+        }
+
+        public static bool CanRecordPayments
+        {
+            get { return IsAdmin || (CurrentUser != null && CurrentUser.RoleName == "Бухгалтер"); }
         }
 
 
@@ -135,8 +164,6 @@ namespace Build
 
 
         // СОХРАНЕНИЕ В БД
-        // Возвращает true, если всё сохранилось. При ошибке показывает сообщение
-        // и откатывает несохранённые изменения, чтобы они не мешали дальше.
         public static bool Save()
         {
             try
@@ -146,7 +173,16 @@ namespace Build
             }
             catch (Exception ex)
             {
-                Refresh();
+                foreach (var entry in Db.ChangeTracker.Entries().Where(e => e.State != EntityState.Unchanged).ToList())
+                {
+                    if (entry.State == EntityState.Added) entry.State = EntityState.Detached;
+                    else if (entry.State == EntityState.Modified)
+                    {
+                        entry.CurrentValues.SetValues(entry.OriginalValues);
+                        entry.State = EntityState.Unchanged;
+                    }
+                    else entry.State = EntityState.Unchanged;
+                }
                 Exception inner = ex;
                 while (inner.InnerException != null) inner = inner.InnerException;
                 Error("Не удалось сохранить данные:\n" + inner.Message);
@@ -165,78 +201,59 @@ namespace Build
         }
 
 
-        // КАСКАДНОЕ УДАЛЕНИЕ: вместе с записью удаляем всё, что на неё ссылается.
-        // Цепочка: Пользователь -> Клиент -> Заявка -> Договор -> Платёж / Акт
-        // Удалить из таблицы сразу несколько записей
+        // Удаляем записи справочников вместе с зависимыми данными, у которых нет истории аренды.
         static void RemoveAll<T>(DbSet<T> table, IEnumerable<T> items) where T : class
         {
             foreach (var item in items.ToList())
                 table.Remove(item);
         }
 
-        public static void DeleteMachines(List<Machines> machines)
+        public static bool DeleteMachines(List<Machines> machines)
         {
-            foreach (var m in machines)
+            int[] ids = machines.Select(m => m.Id).ToArray();
+            if (Db.RequestItems.Any(i => ids.Contains(i.MachineId)) ||
+                Db.HandoverActs.Any(a => ids.Contains(a.MachineId)))
             {
-                int id = m.Id;
-                RemoveAll(Db.RequestItems, Db.RequestItems.Where(x => x.MachineId == id).ToList());
-                RemoveAll(Db.HandoverActs, Db.HandoverActs.Where(x => x.MachineId == id).ToList());
+                Error("Эта техника используется в истории аренды. Укажите состояние «Списана», чтобы скрыть её из действующего парка.");
+                return false;
             }
             RemoveAll(Db.Machines, machines);
+            return true;
         }
 
-        public static void DeleteCategories(List<MachineCategories> categories)
+        public static bool DeleteCategories(List<MachineCategories> categories)
         {
-            foreach (var c in categories)
-            {
-                int id = c.Id;
-                DeleteMachines(Db.Machines.Where(x => x.CategoryId == id).ToList());
-            }
+            int[] ids = categories.Select(c => c.Id).ToArray();
+            var machines = Db.Machines.Where(m => ids.Contains(m.CategoryId)).ToList();
+            if (!DeleteMachines(machines)) return false;
             RemoveAll(Db.MachineCategories, categories);
+            return true;
         }
 
-        public static void DeleteUsers(List<Users> users)
+        public static bool DeleteUsers(List<Users> users)
         {
-            foreach (var u in users)
+            int[] ids = users.Select(u => u.Id).ToArray();
+            if (!IsSystemAdmin && Db.Users.Any(u => ids.Contains(u.Id) && u.Roles.Name == "Администратор"))
             {
-                int id = u.Id;
-                foreach (var c in Db.Clients.Where(x => x.UserId == id).ToList()) DeleteClient(c);
-                foreach (var r in Db.RentalRequests.Where(x => x.ManagerId == id).ToList()) r.ManagerId = null;
-                foreach (var p in Db.Payments.Where(x => x.AccountantId == id).ToList()) p.AccountantId = null;
-                foreach (var k in Db.Contracts.Where(x => x.ManagerId == id).ToList()) DeleteContract(k);
-                RemoveAll(Db.HandoverActs, Db.HandoverActs.Where(x => x.ManagerId == id).ToList());
+                Error("С учётными записями администраторов работает администратор.");
+                return false;
             }
+            if (Db.RentalRequests.Any(r => (r.Clients.UserId.HasValue && ids.Contains(r.Clients.UserId.Value)) ||
+                    (r.ManagerId.HasValue && ids.Contains(r.ManagerId.Value))) ||
+                Db.Contracts.Any(c => ids.Contains(c.ManagerId) ||
+                    (c.Clients.UserId.HasValue && ids.Contains(c.Clients.UserId.Value))) ||
+                Db.Payments.Any(p => p.AccountantId.HasValue && ids.Contains(p.AccountantId.Value)) ||
+                Db.HandoverActs.Any(a => ids.Contains(a.ManagerId)))
+            {
+                Error("Пользователь указан в документах аренды. Удаление недоступно.");
+                return false;
+            }
+            RemoveAll(Db.Clients, Db.Clients.Where(c => c.UserId.HasValue && ids.Contains(c.UserId.Value)));
             RemoveAll(Db.Users, users);
-        }
-
-        static void DeleteClient(Clients client)
-        {
-            int id = client.Id;
-            foreach (var r in Db.RentalRequests.Where(x => x.ClientId == id).ToList()) DeleteRequest(r);
-            foreach (var k in Db.Contracts.Where(x => x.ClientId == id).ToList()) DeleteContract(k);
-            Db.Clients.Remove(client);
-        }
-
-        static void DeleteRequest(RentalRequests request)
-        {
-            int id = request.Id;
-            RemoveAll(Db.RequestItems, Db.RequestItems.Where(x => x.RequestId == id).ToList());
-            foreach (var k in Db.Contracts.Where(x => x.RequestId == id).ToList()) DeleteContract(k);
-            Db.RentalRequests.Remove(request);
-        }
-
-        static void DeleteContract(Contracts contract)
-        {
-            int id = contract.Id;
-            RemoveAll(Db.Payments, Db.Payments.Where(x => x.ContractId == id).ToList());
-            RemoveAll(Db.HandoverActs, Db.HandoverActs.Where(x => x.ContractId == id).ToList());
-            Db.Contracts.Remove(contract);
+            return true;
         }
     }
 
-
-    // partial class = продолжение того же класса в другом файле. Так мы добавляем
-    // свойства, которых нет в таблице, не трогая автогенерируемый код.
 
     public partial class Users
     {

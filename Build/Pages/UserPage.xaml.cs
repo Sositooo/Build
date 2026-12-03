@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -7,9 +8,13 @@ namespace Build.Pages
 {
     public partial class UserPage : Page
     {
+        public bool CanBook { get { return Core.IsClient; } }
+
         public UserPage()
         {
             InitializeComponent();
+            DataContext = this;
+            MyRentalsButton.Visibility = CanBook ? Visibility.Visible : Visibility.Collapsed;
 
             // Для обычного пользователя это начальная страница (кнопки "Назад" нет).
             // Администратор попадает сюда из своего меню и может вернуться назад.
@@ -21,7 +26,7 @@ namespace Build.Pages
             CategoryBox.ItemsSource = categories;
             CategoryBox.SelectedIndex = 0;
 
-            UpdateList();
+            Loaded += (sender, e) => UpdateList();
         }
 
         // Один обработчик на все элементы фильтра: поиск, категория, сортировка, галочка
@@ -43,7 +48,8 @@ namespace Build.Pages
             // Пока страница строится, элементы ещё не созданы
             if (!IsInitialized || SortBox == null || CountText == null) return;
 
-            List<Machines> list = Core.Db.Machines.ToList();
+            List<Machines> list = Core.Db.Machines.AsNoTracking().ToList();
+            if (CanBook) list = list.Where(m => m.Status != "Списана").ToList();
 
             // Поиск по названию или модели
             string text = SearchBox.Text.Trim().ToLower();
@@ -67,6 +73,18 @@ namespace Build.Pages
             MachinesList.ItemsSource = list;
             CountText.Text = "Найдено: " + list.Count;
             EmptyText.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void Book_Click(object sender, RoutedEventArgs e)
+        {
+            var machine = ((Button)sender).DataContext as Machines;
+            if (CanBook && machine != null && machine.Status == RentalService.Working)
+                NavigationService.Navigate(new BookingPage(machine));
+        }
+
+        private void MyRentals_Click(object sender, RoutedEventArgs e)
+        {
+            if (CanBook) NavigationService.Navigate(new RentalsPage(false));
         }
     }
 }

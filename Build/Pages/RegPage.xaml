@@ -27,9 +27,6 @@
                     <TextBlock Text="Повторите пароль" Style="{StaticResource HintText}"/>
                 </Grid>
 
-                <TextBlock Text="Роль" Style="{StaticResource FieldLabel}"/>
-                <ComboBox x:Name="RoleBox" DisplayMemberPath="Name" ToolTip="Выберите роль"/>
-
                 <Button x:Name="BtnReg" Content="Зарегистрироваться" Margin="6,12,6,6"
                         ToolTip="Создать учётную запись" Click="BtnReg_Click"/>
             </StackPanel>

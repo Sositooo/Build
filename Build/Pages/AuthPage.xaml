@@ -1,9 +1,9 @@
-<Page x:Class="Build.Pages.AuthPage"
+﻿<Page x:Class="Build.Pages.AuthPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Title="Авторизация" Tag="root">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Border Style="{StaticResource Card}" Width="420" Margin="0,24" Padding="32"
+        <Border Style="{StaticResource Card}" Width="460" Margin="0,24" Padding="32"
                 HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel>
                 <Image Source="/res/logo.png" Width="110" Height="110" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -19,12 +19,21 @@
                         <PasswordBox x:Name="PassBox" ToolTip="Введите пароль" PasswordChanged="Pass_Changed"/>
                         <TextBlock Text="Пароль" Style="{StaticResource HintText}"/>
                     </Grid>
+                    <!-- Главная кнопка по центру -->
                     <Button x:Name="BtnEnter" Content="Войти" ToolTip="Войти в приложение"
-                            IsDefault="True" Click="BtnEnter_Click"/>
-                    <Button x:Name="BtnReg" Content="Регистрация" ToolTip="Создать новую учётную запись"
-                            Style="{StaticResource OutlineButton}" Click="BtnReg_Click"/>
-                    <Button x:Name="BtnChange" Content="Смена пароля" ToolTip="Сменить пароль от учётной записи"
-                            Style="{StaticResource OutlineButton}" Click="BtnChange_Click"/>
+                            IsDefault="True" HorizontalAlignment="Center" Click="BtnEnter_Click"/>
+
+                    <!-- Надпись-разделитель -->
+                    <TextBlock Text="или" HorizontalAlignment="Center" Margin="0,10,0,4"
+                               Foreground="{DynamicResource MutedBrush}"/>
+
+                    <!-- Две второстепенные кнопки в один ряд -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button x:Name="BtnReg" Content="Регистрация" ToolTip="Создать новую учётную запись"
+                                Style="{StaticResource OutlineButton}" Click="BtnReg_Click"/>
+                        <Button x:Name="BtnChange" Content="Смена пароля" ToolTip="Сменить пароль от учётной записи"
+                                Style="{StaticResource OutlineButton}" Click="BtnChange_Click"/>
+                    </StackPanel>
                 </StackPanel>
 
                 <!-- КАПЧА: появляется после 3 неверных попыток входа -->
@@ -38,10 +47,12 @@
                                    Foreground="{DynamicResource DangerBrush}"/>
                     </Border>
                     <TextBox x:Name="TbCaptcha" Tag="Введите капчу" ToolTip="Введите символы с картинки вручную"/>
-                    <Button x:Name="BtnCaptchaOk" Content="Подтвердить" ToolTip="Проверить капчу"
-                            Click="BtnCaptchaOk_Click"/>
-                    <Button x:Name="BtnCaptchaNew" Content="Обновить" ToolTip="Показать другую капчу"
-                            Style="{StaticResource OutlineButton}" Click="BtnCaptchaNew_Click"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button x:Name="BtnCaptchaOk" Content="Подтвердить" ToolTip="Проверить капчу"
+                                Click="BtnCaptchaOk_Click"/>
+                        <Button x:Name="BtnCaptchaNew" Content="Обновить" ToolTip="Показать другую капчу"
+                                Style="{StaticResource OutlineButton}" Click="BtnCaptchaNew_Click"/>
+                    </StackPanel>
                 </StackPanel>
             </StackPanel>
         </Border>

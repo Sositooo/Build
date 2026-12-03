@@ -11,10 +11,6 @@ namespace Build.Pages
             InitializeComponent();
             TbLogin.PreviewTextInput += Core.OnlyLatin;     // логин: только латиница, цифры
             TbFio.PreviewTextInput += Core.OnlyLetters;     // ФИО: только буквы, пробел, дефис
-
-            // Роли из БД. 
-            RoleBox.ItemsSource = Core.Db.Roles.ToList();
-            RoleBox.SelectedIndex = 0;
         }
 
         private void Pass_Changed(object sender, RoutedEventArgs e)
@@ -57,7 +53,13 @@ namespace Build.Pages
             }
 
             // 5. Всё хорошо - создаём пользователя (в БД пароль хранится в виде хэша)
-            var role = (Roles)RoleBox.SelectedItem;
+            var role = Core.Db.Roles.FirstOrDefault(r => r.Name == Core.ClientRole)
+                       ?? Core.Db.Roles.FirstOrDefault(r => r.Name == "Пользователь");
+            if (role == null)
+            {
+                Core.Error("В базе данных не настроена роль клиента.");
+                return;
+            }
             var user = new Users
             {
                 Login = login,

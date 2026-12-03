@@ -1,0 +1,82 @@
+<Page x:Class="Build.Pages.RentalDetailsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Сведения о заявке" FontFamily="{DynamicResource AppFont}" FontSize="14">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="24" MaxWidth="1100">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0,0,20,16">
+                <StackPanel>
+                    <TextBlock x:Name="HeaderText" Style="{StaticResource Heading}" FontSize="24"/>
+                    <TextBlock x:Name="PeriodText" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="ClientText" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="DeliveryText" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="ReasonText" Margin="0,6,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource DangerBrush}" Visibility="Collapsed"/>
+                    <TextBlock Text="Техника в заявке" FontWeight="Bold" Margin="0,18,0,6"/>
+                    <ItemsControl x:Name="ItemsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="CostText" Margin="0,10,0,0" FontWeight="Bold" TextWrapping="Wrap"/>
+                    <StackPanel x:Name="ActsPanel" Visibility="Collapsed">
+                        <TextBlock Text="Акты выдачи и возврата" FontWeight="Bold" Margin="0,18,0,6"/>
+                        <ItemsControl x:Name="ActsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource AltRowBrush}" CornerRadius="6" Padding="10" Margin="0,0,0,6">
+                                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock x:Name="ContractText" Style="{StaticResource Heading}" FontSize="22" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="ContractStatusText" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="PaymentText" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    <StackPanel x:Name="ReviewPanel" Visibility="Collapsed" Margin="0,18,0,0">
+                        <Button Content="Одобрить и оформить" Click="Approve_Click" ToolTip="Создать договор и забронировать технику"/>
+                        <TextBlock Text="Причина отказа" Style="{StaticResource FieldLabel}" Margin="2,10,0,4"/>
+                        <TextBox x:Name="RejectBox" MaxLength="300" Tag="Сообщение для клиента"/>
+                        <Button Content="Отклонить заявку" Style="{StaticResource OutlineButton}" Click="Reject_Click"
+                                ToolTip="Передать клиенту решение и указанную причину"/>
+                    </StackPanel>
+                    <StackPanel x:Name="PayPanel" Visibility="Collapsed" Margin="0,18,0,0">
+                        <TextBlock Text="Способ оплаты" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="PaymentBox" ToolTip="Как клиент внёс оплату"/>
+                        <Button Content="Подтвердить оплату" Click="Pay_Click" ToolTip="Записать полученную оплату на полную сумму договора"/>
+                    </StackPanel>
+                    <StackPanel x:Name="CancelPanel" Visibility="Collapsed" Margin="0,18,0,0">
+                        <TextBlock Text="Причина отмены договора" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="CancelBox" MaxLength="280" Tag="Сообщение для клиента"/>
+                        <Button Content="Отменить договор" Style="{StaticResource OutlineButton}" Click="Cancel_Click"
+                                ToolTip="Отменить договор до выдачи техники и освободить бронь"/>
+                    </StackPanel>
+                    <StackPanel x:Name="ActPanel" Visibility="Collapsed" Margin="0,18,0,0">
+                        <TextBlock Text="Примечание к акту · необязательно" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="NotesBox" MaxLength="300" Tag="Комплектность, показания, замечания"/>
+                        <StackPanel x:Name="ReturnPanel" Visibility="Collapsed">
+                            <TextBlock Text="Состояние при возврате" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="ConditionBox" ToolTip="Укажите фактическое состояние техники"/>
+                            <TextBlock Text="Доплата по акту за единицу, ₽" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="ChargeBox" MaxLength="13" Tag="0,00" ToolTip="Оставьте пустым, если доплаты нет"/>
+                            <Button Content="Оформить возврат" Click="Return_Click" ToolTip="Сохранить акт возврата и закрыть договор"/>
+                        </StackPanel>
+                        <Button x:Name="IssueButton" Content="Оформить выдачу" Click="Issue_Click"
+                                ToolTip="Сохранить акт выдачи оплаченной техники"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Page>

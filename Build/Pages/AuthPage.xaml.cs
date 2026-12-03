@@ -28,7 +28,16 @@ namespace Build.Pages
                 return;
             }
 
-            Users user = Core.Login(TbLogin.Text.Trim(), PassBox.Password);
+            Users user;
+            try
+            {
+                user = Core.Login(TbLogin.Text.Trim(), PassBox.Password);
+            }
+            catch (System.Data.EntityException)
+            {
+                Core.Error("Не удалось подключиться к базе Build. Проверьте SQL Server и строку подключения в App.config.");
+                return;
+            }
             if (user == null)
             {
                 failedAttempts++;
@@ -41,7 +50,14 @@ namespace Build.Pages
             Core.CurrentUser = user;
             // Роль определяет, какую страницу открыть
             if (Core.IsAdmin) NavigationService.Navigate(new AdminPage());
-            else NavigationService.Navigate(new UserPage());
+            else if (Core.IsClient) NavigationService.Navigate(new UserPage());
+            else if (Core.CanManageRentals || Core.CanRecordPayments)
+                NavigationService.Navigate(new RentalsPage(true));
+            else
+            {
+                Core.CurrentUser = null;
+                Core.Error("Для этой роли не настроен доступ. Обратитесь к администратору.");
+            }
         }
 
         private void BtnReg_Click(object sender, RoutedEventArgs e)

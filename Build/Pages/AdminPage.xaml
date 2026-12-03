@@ -9,6 +9,13 @@
                        Foreground="{DynamicResource MutedBrush}"/>
 
             <WrapPanel HorizontalAlignment="Center" MaxWidth="800">
+                <Button Style="{StaticResource TileButton}" ToolTip="Просмотр заявок, договоров, оплат и актов"
+                        Click="BtnRentals_Click">
+                    <StackPanel>
+                        <TextBlock Text="📋" FontSize="42" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Заявки и договоры" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Button>
                 <Button Style="{StaticResource TileButton}" ToolTip="Таблица пользователей: добавление, изменение, удаление"
                         Click="BtnUsers_Click">
                     <StackPanel>

@@ -39,6 +39,8 @@ namespace Build
 
             // Страницы с Tag="root" - начальные для своей роли, назад с них идти некуда
             bool root = page.Tag != null && page.Tag.ToString() == "root";
+            if (root)
+                while (MainFrame.RemoveBackEntry() != null) { }
             BackButton.Visibility = (MainFrame.CanGoBack && !root) ? Visibility.Visible : Visibility.Collapsed;
 
             // Кнопка "Выйти" и подпись внизу - только когда пользователь вошёл
@@ -51,7 +53,7 @@ namespace Build
 
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
-            if (MainFrame.CanGoBack) MainFrame.GoBack();
+            if (BackButton.Visibility == Visibility.Visible && MainFrame.CanGoBack) MainFrame.GoBack();
         }
 
         // Смена темы: переключаем между двумя словарями стилей

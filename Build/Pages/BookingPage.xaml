@@ -1,0 +1,55 @@
+<Page x:Class="Build.Pages.BookingPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Заявка на аренду" FontFamily="{DynamicResource AppFont}" FontSize="14">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="24" MaxWidth="1000">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Margin="0,0,20,16">
+                <StackPanel>
+                    <TextBlock Text="Данные для заявки" Style="{StaticResource Heading}" FontSize="22" Margin="0,0,0,16"/>
+                    <TextBlock Text="Тип клиента" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="ClientTypeBox" SelectionChanged="ClientType_Changed"
+                              ToolTip="Выберите, от чьего имени оформляется аренда"/>
+                    <StackPanel x:Name="CompanyPanel" Visibility="Collapsed">
+                        <TextBlock Text="Название организации" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="CompanyBox" MaxLength="150" Tag="ООО «Стройсервис»"/>
+                    </StackPanel>
+                    <TextBlock Text="Телефон" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="PhoneBox" MaxLength="20" Tag="+7 (900) 000-00-00"
+                             ToolTip="От 10 до 15 цифр. Можно использовать +, пробелы, скобки и дефисы"/>
+                    <TextBlock Text="Электронная почта · необязательно" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="EmailBox" MaxLength="100" Tag="name@example.ru"/>
+                    <TextBlock x:Name="DocumentLabel" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="DocumentBox" MaxLength="30" Tag="Цифры без пробелов"
+                             ToolTip="10 цифр для паспорта или ИНН организации. Для учебной проверки используйте вымышленные реквизиты"/>
+                    <TextBlock Text="Адрес клиента · необязательно" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="AddressBox" MaxLength="200" Tag="Город, улица, дом"/>
+                    <TextBlock Text="Адрес доставки · необязательно" Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="DeliveryBox" MaxLength="200" Tag="Оставьте пустым для самовывоза"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock x:Name="MachineText" Style="{StaticResource Heading}" FontSize="22" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="DescriptionText" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="RateText" Margin="0,6,0,18" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Первый день аренды" Style="{StaticResource FieldLabel}"/>
+                    <DatePicker x:Name="StartPicker" Height="40" Margin="0,0,0,12" SelectedDateChanged="Dates_Changed"
+                                DateValidationError="Dates_Invalid"
+                                ToolTip="Первый день использования техники"/>
+                    <TextBlock Text="Последний день аренды" Style="{StaticResource FieldLabel}"/>
+                    <DatePicker x:Name="EndPicker" Height="40" Margin="0,0,0,16" SelectedDateChanged="Dates_Changed"
+                                DateValidationError="Dates_Invalid"
+                                ToolTip="Последний день входит в стоимость аренды"/>
+                    <TextBlock x:Name="TotalText" FontSize="16" FontWeight="Bold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="DepositText" Margin="0,4,0,14" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                    <Button Content="Отправить заявку" Click="Submit_Click" ToolTip="Передать заявку на рассмотрение"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Page>

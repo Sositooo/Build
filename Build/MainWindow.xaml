@@ -41,7 +41,7 @@
         </Border>
 
         <!-- Сюда загружаются страницы. Панель навигации по умолчанию скрыта -->
-        <Frame x:Name="MainFrame" Grid.Row="1" NavigationUIVisibility="Hidden"
+        <Frame x:Name="MainFrame" Grid.Row="1" NavigationUIVisibility="Hidden" JournalOwnership="OwnsJournal"
                FontFamily="{DynamicResource AppFont}" Foreground="{DynamicResource TextBrush}"
                Navigated="MainFrame_Navigated"/>
 

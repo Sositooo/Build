@@ -19,7 +19,7 @@ namespace Build.Pages
 
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
-            // 1. Все поля заполнены?
+            // Все ли поля заполнены
             if (string.IsNullOrWhiteSpace(TbLogin.Text) || OldPass.Password == "" ||
                 NewPass.Password == "" || NewPass2.Password == "")
             {
@@ -27,7 +27,7 @@ namespace Build.Pages
                 return;
             }
 
-            // 2. Логин и текущий пароль верные? (сравниваем хэши)
+            // Логин и текущий пароль сверяем
             Users user = Core.Login(TbLogin.Text.Trim(), OldPass.Password);
             if (user == null)
             {
@@ -35,7 +35,7 @@ namespace Build.Pages
                 return;
             }
 
-            // 3. Новый пароль подходит по формату?
+            // Новый пароль подходит по формату?
             string error = Core.CheckPassword(NewPass.Password);
             if (error != null)
             {
@@ -43,7 +43,7 @@ namespace Build.Pages
                 return;
             }
 
-            // 4. Новый пароль введён одинаково дважды и отличается от старого?
+            // Новый пароль введён одинаково дважды и отличается от старого?
             if (NewPass.Password != NewPass2.Password)
             {
                 Core.Error("Пароли не совпадают!");
@@ -55,7 +55,7 @@ namespace Build.Pages
                 return;
             }
 
-            // 5. Сохраняем хэш нового пароля
+            // Сохраняем хэш нового пароля
             user.Password = Core.GetHash(NewPass.Password);
             if (!Core.Save()) return;
 

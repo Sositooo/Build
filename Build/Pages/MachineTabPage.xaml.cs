@@ -96,12 +96,10 @@ namespace Build.Pages
                 Core.Error("Выберите записи для удаления!");
                 return;
             }
-            if (!Core.Ask("Вы точно хотите удалить записи в количестве " + selected.Count +
-                          " шт.? Связанные с ними данные (позиции заявок, акты) тоже будут удалены."))
+            if (!Core.Ask("Удалить выбранную технику (" + selected.Count + " шт.)?"))
                 return;
 
-            Core.DeleteMachines(selected);
-            if (Core.Save())
+            if (Core.DeleteMachines(selected) && Core.Save())
             {
                 Core.Info("Данные успешно удалены!");
                 UpdateGrid();

@@ -23,6 +23,9 @@
                 <Button Content="Экспорт в Excel" Margin="0,0,12,12"
                         ToolTip="Выгрузить таблицу техники в Excel (.xlsx) на рабочий стол"
                         Click="ExportExcel_Click"/>
+                <Button Content="Отчёт по договорам" Margin="0,0,12,12"
+                        ToolTip="Посмотреть договоры за период и сохранить отчёт в CSV"
+                        Click="RentalReport_Click"/>
             </WrapPanel>
         </Border>
 

@@ -75,11 +75,10 @@ namespace Build.Pages
                 return;
             }
             if (!Core.Ask("Вы точно хотите удалить записи в количестве " + selected.Count +
-                          " шт.? Вся техника этих категорий и связанные с ней данные тоже будут удалены."))
+                          " шт.? Вместе с ними будет удалена техника без истории аренды."))
                 return;
 
-            Core.DeleteCategories(selected);
-            if (Core.Save())
+            if (Core.DeleteCategories(selected) && Core.Save())
             {
                 Core.Info("Данные успешно удалены!");
                 UpdateGrid();

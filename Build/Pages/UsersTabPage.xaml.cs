@@ -13,6 +13,7 @@ namespace Build.Pages
 
             // Фильтр по роли: все роли из БД + пункт "Все роли" (Id = 0)
             var roles = Core.Db.Roles.ToList();
+            if (!Core.IsSystemAdmin) roles = roles.Where(r => r.Name != "Администратор").ToList();
             roles.Insert(0, new Roles { Id = 0, Name = "Все роли" });
             RoleFilter.ItemsSource = roles;
             RoleFilter.SelectedIndex = 0;
@@ -48,6 +49,7 @@ namespace Build.Pages
             if (!IsInitialized || SortBox == null || UsersGrid == null) return;
 
             List<Users> list = Core.Db.Users.ToList();
+            if (!Core.IsSystemAdmin) list = list.Where(u => u.RoleName != "Администратор").ToList();
 
             string text = SearchBox.Text.Trim().ToLower();
             if (text != "")
@@ -93,11 +95,10 @@ namespace Build.Pages
                 return;
             }
             if (!Core.Ask("Вы точно хотите удалить записи в количестве " + selected.Count +
-                          " шт.? Связанные с ними данные тоже будут удалены."))
+                          " шт.? Вместе с ними будут удалены профили клиентов без истории аренды."))
                 return;
 
-            Core.DeleteUsers(selected);
-            if (Core.Save())
+            if (Core.DeleteUsers(selected) && Core.Save())
             {
                 Core.Info("Данные успешно удалены!");
                 UpdateGrid();

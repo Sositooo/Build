@@ -22,7 +22,8 @@ namespace Build.Pages
             MetricBox.ItemsSource = new[]
             {
                 "Количество техники по категориям",
-                "Средняя цена за сутки по категориям, ₽"
+                "Средняя цена за сутки по категориям, ₽",
+                "Заявки по месяцам за полгода"
             };
 
             // Типы диаграмм: название для списка -> тип из библиотеки
@@ -62,20 +63,41 @@ namespace Build.Pages
                                  : System.Drawing.Color.FromArgb(main.R, main.G, main.B);
             ChartMachines.Legends[0].Enabled = round;
 
-            var machines = Core.Db.Machines.ToList();
-            foreach (var category in Core.Db.MachineCategories.ToList())
+            if (MetricBox.SelectedIndex == 2)
             {
-                var list = machines.Where(m => m.CategoryId == category.Id).ToList();
-                double value;
-                if (MetricBox.SelectedIndex == 0) value = list.Count;
-                else value = list.Count == 0 ? 0 : (double)list.Average(m => m.DailyPrice);
-                series.Points.AddXY(category.Name, value);
+                var today = DateTime.Today;
+                var firstMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-5);
+                var dates = Core.Db.RentalRequests.Where(r => r.CreatedAt >= firstMonth && r.Status != "Черновик")
+                    .Select(r => r.CreatedAt).ToList();
+                for (int i = 0; i < 6; i++)
+                {
+                    var month = firstMonth.AddMonths(i);
+                    var next = month.AddMonths(1);
+                    series.Points.AddXY(month.ToString("MM.yyyy"), dates.Count(d => d >= month && d < next));
+                }
+            }
+            else
+            {
+                var machines = Core.Db.Machines.ToList();
+                foreach (var category in Core.Db.MachineCategories.ToList())
+                {
+                    var list = machines.Where(m => m.CategoryId == category.Id).ToList();
+                    double value;
+                    if (MetricBox.SelectedIndex == 0) value = list.Count;
+                    else value = list.Count == 0 ? 0 : (double)list.Average(m => m.DailyPrice);
+                    series.Points.AddXY(category.Name, value);
+                }
             }
 
             ChartMachines.Titles.Clear();
             ChartMachines.Titles.Add(MetricBox.SelectedItem.ToString());
         }
 
+
+        private void RentalReport_Click(object sender, RoutedEventArgs e)
+        {
+            if (Core.IsAdmin) NavigationService.Navigate(new RentalReportPage());
+        }
 
         // ЭКСПОРТ В WORD (.docx и .pdf)
         private void ExportWord_Click(object sender, RoutedEventArgs e)
@@ -160,7 +182,7 @@ namespace Build.Pages
                 string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
                                            "Build_Report_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
                 doc.SaveAs2(path + ".docx");
-                doc.SaveAs2(path + ".pdf", 17);        // 17 = формат PDF
+                doc.ExportAsFixedFormat(path + ".pdf", 17);
                 word.Visible = true;
 
                 Core.Info("Отчёт сохранён на рабочем столе:\n" + path + ".docx\n" + path + ".pdf");
